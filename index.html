@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Songon - Feel the Music</title>
+  <style>
+    :root {
+      --bg: #080808;
+      --sidebar: #0e0e0e;
+      --card: #161616;
+      --card-hover: #222222;
+      --red: #e50914;
+      --red-glow: rgba(229, 9, 20, 0.45);
+      --text: #ffffff;
+      --muted: #a0a0a0;
+      --border: #242424;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      width: 230px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--red);
+      text-shadow: 0 0 12px var(--red-glow);
+      padding-left: 8px;
+    }
+
+    .logo-bars {
+      display: flex;
+      gap: 3px;
+      align-items: flex-end;
+      height: 22px;
+    }
+
+    .logo-bars span {
+      width: 4px;
+      background: var(--red);
+      border-radius: 3px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--red-glow);
+    }
+
+    .offline-upload {
+      margin-top: auto;
+      background: #141414;
+      border: 1px dashed var(--red);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .offline-upload button {
+      margin-top: 8px;
+      background: var(--red);
+      border: none;
+      color: white;
+      padding: 7px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 28px 150px;
+      background: radial-gradient(circle at top right, rgba(229, 9, 20, 0.14), transparent 40%);
+    }
+
+    /* Top Search Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 500px;
+      background: #171717;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .search-btn {
+      background: var(--red);
+      border: none;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logout-btn {
+      background: #1f1f1f;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .logout-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(90deg, rgba(10,10,10,0.92) 35%, rgba(229,9,20,0.35)),
+                  url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80') center/cover;
+      border-radius: 18px;
+      padding: 36px;
+      margin-bottom: 28px;
+      border: 1px solid #2b0f12;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero h1 { font-size: 40px; line-height: 1.1; }
+    .hero h1 span { color: var(--red); text-shadow: 0 0 18px var(--red-glow); }
+    .hero p { color: #d4d4d4; font-size: 14px; }
+
+    .play-btn {
+      width: fit-content;
+      margin-top: 8px;
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 25px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .play-btn:hover { background: var(--red); color: #fff; }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      transition: 0.25s;
+      border: 1px solid transparent;
+    }
+
+    .card:hover {
+      background: var(--card-hover);
+      border-color: var(--red);
+      transform: translateY(-4px);
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card h4 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card p { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Song List */
+    .song-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .song-row {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .song-row:hover { background: var(--card-hover); border-color: #333; }
+    .song-index { color: var(--muted); font-size: 12px; width: 18px; text-align: center; }
+    .song-row img { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; }
+    .song-info { flex: 1; overflow: hidden; }
+    .song-info h4 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .song-info p { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .dl-btn {
+      background: #252525;
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .dl-btn:hover { background: var(--red); }
+
+    /* Player Bar */
+    .player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 78px;
+      background: rgba(14, 14, 14, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 20;
+    }
+
+    .now-playing { display: flex; align-items: center; gap: 10px; width: 220px; overflow: hidden; }
+    .now-playing img { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; }
+    .now-playing h4 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-playing p { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .controls-center { flex: 1; max-width: 500px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .btns { display: flex; align-items: center; gap: 16px; }
+    .ctrl-btn { background: transparent; border: none; color: #fff; font-size: 16px; cursor: pointer; }
+    .play-pause-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--red); color: #fff; border: none; font-size: 14px;
+      cursor: pointer; box-shadow: 0 0 12px var(--red-glow);
+    }
+
+    .progress-wrap { width: 100%; display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--muted); }
+    input[type="range"] { accent-color: var(--red); cursor: pointer; }
+    .progress-bar { flex: 1; height: 4px; }
+    .vol-wrap { width: 140px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+    /* Mobile Bottom Navigation Bar */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: #0c0c0c;
+      border-top: 1px solid var(--border);
+      justify-content: space-around;
+      align-items: center;
+      z-index: 30;
+    }
+
+    .b-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .b-item.active { color: var(--red); }
+
+    /* Auth Modal */
+    .auth-modal {
+      position: fixed;
+      inset: 0;
+      background: #080808;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 360px;
+      background: #141414;
+      border: 1px solid #2b2b2b;
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .auth-card h2 {
+      color: var(--red);
+      text-shadow: 0 0 12px var(--red-glow);
+      font-size: 24px;
+    }
+
+    .auth-card p.sub {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .auth-card input {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #0b0b0b;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .auth-card input:focus {
+      border-color: var(--red);
+    }
+
+    .auth-btn-primary {
+      padding: 11px;
+      border: none;
+      border-radius: 22px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-btn-secondary {
+      padding: 10px;
+      border: 1px solid #444;
+      border-radius: 22px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .auth-msg {
+      font-size: 12px;
+      color: #ff8086;
+      min-height: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .bottom-nav { display: flex; }
+      .player-bar { bottom: 60px; height: 70px; padding: 0 12px; }
+      .main { padding: 14px 14px 150px; }
+      .hero { padding: 20px; }
+      .hero h1 { font-size: 26px; }
+      .vol-wrap, .badge { display: none; }
+      .now-playing { width: 130px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Firebase Auth Gate -->
+  <div id="authModal" class="auth-modal">
+    <div class="auth-card">
+      <h2>Songon Login</h2>
+      <p class="sub">Sign in to stream, save downloads, and sync your session.</p>
+      <input id="authEmail" type="email" placeholder="Email" autocomplete="email" />
+      <input id="authPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" />
+      <button id="loginBtn" class="auth-btn-primary" onclick="loginUser()">Sign In</button>
+      <button id="signupBtn" class="auth-btn-secondary" onclick="signupUser()">Create Account</button>
+      <div id="authMsg" class="auth-msg"></div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-bars">
+          <span style="height: 10px;"></span>
+          <span style="height: 20px;"></span>
+          <span style="height: 14px;"></span>
+          <span style="height: 22px;"></span>
+        </div>
+        Songon
+      </div>
+
+      <nav class="nav-links">
+        <div class="nav-item active" onclick="showAll()">🏠 Home</div>
+        <div class="nav-item" onclick="document.getElementById('searchInput').focus()">🔍 Search</div>
+        <div class="nav-item" onclick="showDownloads()">📥 Downloads</div>
+        <div class="nav-item" onclick="document.getElementById('localFile').click()">📂 Offline Files</div>
+      </nav>
+
+      <div class="offline-upload">
+        <p>Apne phone ke offline MP3 gaane chalao</p>
+        <input type="file" id="localFile" accept="audio/*" multiple hidden onchange="loadLocalFiles(event)">
+        <button onclick="document.getElementById('localFile').click()">+ Add Offline Songs</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="topbar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="Search singer (e.g. Arijit Singh, Karan Aujla)..." onkeypress="if(event.key==='Enter') searchOnline()">
+          <button class="search-btn" onclick="searchOnline()">Search</button>
+        </div>
+        <div class="topbar-right">
+          <div class="badge" id="userBadge">Not signed in</div>
+          <button id="logoutBtn" class="logout-btn" onclick="logoutUser()" style="display:none;">Logout</button>
+          <div class="badge" id="statusBadge">Online API Ready</div>
+        </div>
+      </div>
+
+      <div class="hero">
+        <h1>Feel the <span>Music</span></h1>
+        <p>Search any singer • Stream • Download • Offline Play</p>
+        <button class="play-btn" onclick="playFromList(0)">▶ Play Now</button>
+      </div>
+
+      <div class="section-title">
+        <span>Featured</span>
+      </div>
+      <div class="cards-grid" id="recentGrid"></div>
+
+      <div class="section-title">
+        <span id="listTitle">Trending Now 🔥</span>
+      </div>
+      <div class="song-list" id="songList"></div>
+    </main>
+  </div>
+
+  <!-- Player Bar -->
+  <footer class="player-bar">
+    <div class="now-playing">
+      <img id="currentCover" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=200" alt="cover">
+      <div style="overflow: hidden;">
+        <h4 id="currentTitle">Select a song</h4>
+        <p id="currentArtist">Songon Player</p>
+      </div>
+    </div>
+
+    <div class="controls-center">
+      <div class="btns">
+        <button class="ctrl-btn" onclick="prevSong()">⏮</button>
+        <button class="play-pause-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" onclick="nextSong()">⏭</button>
+      </div>
+      <div class="progress-wrap">
+        <span id="currTime">0:00</span>
+        <input type="range" id="progressBar" class="progress-bar" value="0" min="0" max="100" oninput="seekSong(this.value)">
+        <span id="durTime">0:00</span>
+      </div>
+    </div>
+
+    <div class="vol-wrap">
+      <span>🔊</span>
+      <input type="range" min="0" max="1" step="0.01" value="0.8" oninput="audio.volume = this.value">
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="b-item active" onclick="showAll()"><span>🏠</span>Home</div>
+    <div class="b-item" onclick="document.getElementById('searchInput').focus()"><span>🔍</span>Search</div>
+    <div class="b-item" onclick="document.getElementById('localFile').click()"><span>📂</span>Offline</div>
+    <div class="b-item" onclick="showDownloads()"><span>📥</span>Downloads</div>
+  </nav>
+
+  <audio id="audio"></audio>
+
+  <script>
+    let songs = [
+      {
+        title: "Midnight Vibes",
+        artist: "Songon Originals",
+        cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300",
+        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+        downloaded: false
+      },
+      {
+        title: "Neon Drive",
+        artist: "DJ Aarav",
+        cover: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300",
+        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+        downloaded: false
+      },
+      {
+        title: "Chill Echoes",
+        artist: "Kabir Beats",
+        cover: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=300",
+        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+        downloaded: false
+      }
+    ];
+
+    let filteredSongs = [...songs];
+    let currentIndex = 0;
+    const audio = document.getElementById('audio');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const progressBar = document.getElementById('progressBar');
+
+    function renderUI(list) {
+      const recentGrid = document.getElementById('recentGrid');
+      const songList = document.getElementById('songList');
+      recentGrid.innerHTML = '';
+      songList.innerHTML = '';
+
+      list.slice(0, 4).forEach((s, i) => {
+        recentGrid.innerHTML += `
+          <div class="card" onclick="playFromList(${i})">
+            <img src="${s.cover}" alt="${s.title}">
+            <h4>${s.title}</h4>
+            <p>${s.artist}</p>
+          </div>
+        `;
+      });
+
+      list.forEach((s, i) => {
+        songList.innerHTML += `
+          <div class="song-row" onclick="playFromList(${i})">
+            <span class="song-index">${i + 1}</span>
+            <img src="${s.cover}" alt="${s.title}">
+            <div class="song-info">
+              <h4>${s.title}</h4>
+              <p>${s.artist}</p>
+            </div>
+            <button class="dl-btn" onclick="event.stopPropagation(); downloadSong(${i})">
+              ${s.downloaded ? '✓ Saved' : '⬇'}
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    async function searchOnline() {
+      const q = document.getElementById('searchInput').value.trim();
+      const badge = document.getElementById('statusBadge');
+      if (!q) { showAll(); return; }
+
+      document.getElementById('listTitle').textContent = `Searching "${q}"...`;
+      if (badge) badge.textContent = 'Searching...';
+
+      function renderApiSongs(apiSongs, sourceLabel) {
+        if (!apiSongs.length) return false;
+        filteredSongs = apiSongs;
+        document.getElementById('listTitle').textContent = `Results for "${q}"`;
+        if (badge) badge.textContent = `${apiSongs.length} (${sourceLabel})`;
+        renderUI(filteredSongs);
+        return true;
+      }
+
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=15`);
+        if (res.ok) {
+          const data = await res.json();
+          const list = (data.results || []).map(item => ({
+            title: item.trackName,
+            artist: `${item.artistName} • 30s Preview`,
+            cover: (item.artworkUrl100 || '').replace('100x100', '300x300'),
+            url: item.previewUrl,
+            downloaded: false
+          })).filter(s => s.url);
+          if (renderApiSongs(list, 'iTunes')) return;
+        }
+      } catch (_) {}
+
+      try {
+        const res = await fetch(`https://discoveryprovider.audius.co/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=Songon`);
+        if (res.ok) {
+          const data = await res.json();
+          const list = (data.data || []).slice(0, 15).map(t => ({
+            title: t.title,
+            artist: `${t.user?.name || 'Creator'} • Audius`,
+            cover: t.artwork?.['480x480'] || t.artwork?.['150x150'] || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300',
+            url: `https://discoveryprovider.audius.co/v1/tracks/${t.id}/stream?app_name=Songon`,
+            downloaded: false
+          }));
+          if (renderApiSongs(list, 'Audius')) return;
+        }
+      } catch (_) {}
+
+      document.getElementById('listTitle').textContent = `No results / Network block for "${q}"`;
+      if (badge) badge.textContent = 'API Blocked';
+    }
+
+    function playFromList(i) {
+      const s = filteredSongs[i];
+      if (!s) return;
+      currentIndex = i;
+      audio.src = s.url;
+      audio.play();
+      document.getElementById('currentTitle').textContent = s.title;
+      document.getElementById('currentArtist').textContent = s.artist;
+      document.getElementById('currentCover').src = s.cover;
+      playPauseBtn.textContent = '⏸';
+    }
+
+    function togglePlay() {
+      if (!audio.src) { playFromList(0); return; }
+      if (audio.paused) { audio.play(); playPauseBtn.textContent = '⏸'; }
+      else { audio.pause(); playPauseBtn.textContent = '▶'; }
+    }
+
+    function nextSong() { playFromList((currentIndex + 1) % filteredSongs.length); }
+    function prevSong() { playFromList((currentIndex - 1 + filteredSongs.length) % filteredSongs.length); }
+
+    function downloadSong(i) {
+      const s = filteredSongs[i];
+      s.downloaded = true;
+      if (!songs.includes(s)) songs.push(s);
+      const a = document.createElement('a');
+      a.href = s.url;
+      a.download = `${s.title}.mp3`;
+      a.target = '_blank';
+      a.click();
+      renderUI(filteredSongs);
+    }
+
+    function showDownloads() {
+      filteredSongs = songs.filter(s => s.downloaded);
+      document.getElementById('listTitle').textContent = 'Downloaded & Offline 📥';
+      renderUI(filteredSongs);
+    }
+
+    function showAll() {
+      filteredSongs = [...songs];
+      document.getElementById('listTitle').textContent = 'Trending Now 🔥';
+      renderUI(filteredSongs);
+    }
+
+    function loadLocalFiles(e) {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        songs.unshift({
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          artist: "Offline File",
+          cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300",
+          url: URL.createObjectURL(file),
+          downloaded: true
+        });
+      });
+      showAll();
+      document.getElementById('statusBadge').textContent = `${files.length} Offline Added`;
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      if (!audio.duration) return;
+      progressBar.value = (audio.currentTime / audio.duration) * 100;
+      document.getElementById('currTime').textContent = formatTime(audio.currentTime);
+      document.getElementById('durTime').textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('ended', nextSong);
+
+    function seekSong(val) {
+      if (audio.duration) audio.currentTime = (val / 100) * audio.duration;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    renderUI(filteredSongs);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const modal = document.getElementById("authModal");
+    const emailInput = document.getElementById("authEmail");
+    const passInput = document.getElementById("authPass");
+    const msg = document.getElementById("authMsg");
+    const userBadge = document.getElementById("userBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    window.loginUser = async () => {
+      msg.textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, emailInput.value.trim(), passInput.value);
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    };
+
+    window.signupUser = async () => {
+      msg.textContent = "";
+      try {
+        await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passInput.value);
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    };
+
+    window.logoutUser = async () => {
+      msg.textContent = "";
+      try {
+        audio.pause();
+        await signOut(auth);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        modal.style.display = "none";
+        userBadge.textContent = user.email || "Signed in";
+        userBadge.title = user.email || "";
+        logoutBtn.style.display = "inline-block";
+      } else {
+        modal.style.display = "flex";
+        userBadge.textContent = "Not signed in";
+        logoutBtn.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
